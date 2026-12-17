@@ -124,7 +124,7 @@
       flex: 1;
       min-width: 0;
       overflow-x: auto;
-      overscroll-behavior-x: contain;
+      overscroll-behavior-x: none;
       -webkit-overflow-scrolling: touch;
     }
     .scroll:focus-visible {
@@ -629,10 +629,10 @@
       // Anchos fijos para que las columnas pegajosas no se muevan
       const nj = jornHeaders.length;
       document.getElementById('cols').innerHTML =
-        `<col style="width:var(--w-pos)"><col style="width:var(--w-name)"><col style="width:var(--w-pts)">` +
         jornHeaders.map(() => `<col style="width:var(--w-j)">`).join('');
-      document.getElementById('tabla').style.minWidth =
-        `calc(var(--w-pos) + var(--w-name) + var(--w-pts) + ${nj} * var(--w-j))`;
+      const tabla = document.getElementById('tabla');
+      tabla.style.width = `calc(${nj} * var(--w-j))`;
+      tabla.style.minWidth = '100%';
 
       document.getElementById('cab-fija').innerHTML = `
         <tr>
