@@ -32,6 +32,7 @@
       --w-j: 56px;
       --pad-x: 12px;
       --row-h: 48px;
+      --head-h: 40px;
       --avatar: 32px;
       --box: 32px;
     }
@@ -50,8 +51,15 @@
 
     .page { max-width: 1040px; margin: 0 auto; }
 
-    /* Header: the wordmark alone */
+    /* Header: wordmark and tabs on one line, one meta line under */
     header { margin-bottom: 24px; }
+
+    .top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
 
     h1 {
       font-size: 32px;
@@ -61,13 +69,42 @@
     }
     h1 .la { font-weight: 400; }
 
+    .tabs {
+      display: inline-flex;
+      padding: 2px;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+    }
+    .tabs button {
+      font: inherit;
+      font-size: 13px;
+      font-weight: 500;
+      height: 32px;
+      padding: 0 12px;
+      border: 0;
+      border-radius: 6px;
+      background: transparent;
+      color: var(--text-2);
+      cursor: pointer;
+      transition: background-color 0.15s var(--ease), color 0.15s var(--ease);
+    }
+    .tabs button[aria-selected="true"] {
+      background: var(--raised);
+      color: var(--text);
+    }
+    .tabs button:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 1px;
+    }
+
     #subtitulo {
       margin-top: 8px;
       font-size: 14px;
       color: var(--text-2);
     }
 
-    /* Table card */
+    /* Cards */
     .card {
       background: var(--surface);
       border: 1px solid var(--line);
@@ -85,6 +122,7 @@
       outline-offset: -2px;
     }
 
+    /* Classification table */
     table {
       width: 100%;
       table-layout: fixed;
@@ -103,7 +141,7 @@
 
     thead th {
       --row-bg: var(--surface);
-      height: 40px;
+      height: var(--head-h);
       font-size: 12px;
       font-weight: 500;
       color: var(--text-2);
@@ -206,6 +244,64 @@
     .dot.up { background: var(--up); }
     .dot.down { background: var(--down); }
 
+    /* Quiniela tab */
+    .etiqueta { font-size: 12px; color: var(--text-2); }
+
+    .cena { padding: 16px; }
+    .cena-fecha {
+      margin-top: 4px;
+      font-size: 22px;
+      line-height: 1.2;
+      font-weight: 600;
+    }
+    .cena-det { margin-top: 4px; font-size: 14px; color: var(--text-2); }
+
+    .seccion-cab {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 12px;
+      margin: 24px 0 8px;
+    }
+    h2 { font-size: 16px; font-weight: 600; }
+    .resumen { font-size: 12px; color: var(--text-2); }
+
+    .vacio { padding: 16px; font-size: 14px; color: var(--text-2); }
+
+    .lista { list-style: none; }
+    .lista li {
+      display: grid;
+      grid-template-columns: 40px 1fr auto;
+      align-items: center;
+      gap: 12px;
+      min-height: var(--row-h);
+      padding: 0 var(--pad-x);
+      border-bottom: 1px solid var(--line);
+    }
+    .lista li:last-child { border-bottom: none; }
+    .lista li.actual { box-shadow: inset 3px 0 0 var(--accent); }
+    .lista .jq {
+      font-family: var(--font-num);
+      font-size: 13px;
+      color: var(--text-2);
+      font-variant-numeric: tabular-nums;
+    }
+    .lista li.actual .jq { color: var(--accent); }
+
+    .estado {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      height: 24px;
+      padding: 0 8px;
+      border-radius: 12px;
+      font-size: 12px;
+      font-weight: 500;
+    }
+    .estado i { width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+    .estado.ok   { color: var(--up);   background: rgba(95, 178, 127, 0.14); }
+    .estado.pend { color: var(--down); background: rgba(208, 112, 92, 0.14); }
+
     @keyframes rise {
       from { opacity: 0; transform: translateY(8px); }
       to { opacity: 1; transform: none; }
@@ -213,9 +309,10 @@
 
     @media (prefers-reduced-motion: reduce) {
       .card { animation: none; }
-      th, td { transition: none; }
+      th, td, .tabs button { transition: none; }
     }
 
+    /* Mobile: compact header and rows so the whole table fits on one screen */
     @media (max-width: 600px) {
       :root {
         --w-pos: 32px;
@@ -223,40 +320,76 @@
         --w-pts: 48px;
         --w-j: 48px;
         --pad-x: 8px;
+        --row-h: 44px;
+        --head-h: 36px;
         --avatar: 28px;
         --box: 28px;
       }
-      body { padding: 16px 16px 32px; }
-      h1 { font-size: 28px; }
-      header { margin-bottom: 16px; }
+      body { padding: 12px 16px 24px; }
+      header { margin-bottom: 12px; }
+      h1 { font-size: 24px; }
+      #subtitulo { margin-top: 4px; font-size: 13px; }
+      .legend { margin-top: 12px; }
+      .cena-fecha { font-size: 20px; }
+      .seccion-cab { margin-top: 20px; }
     }
   </style>
 </head>
 <body>
   <div class="page">
     <header>
-      <h1><span class="la">La</span>Quini</h1>
+      <div class="top">
+        <h1><span class="la">La</span>Quini</h1>
+        <nav class="tabs" role="tablist" aria-label="Secciones">
+          <button role="tab" id="tab-tabla" data-tab="tabla" aria-selected="true" aria-controls="panel-tabla">Tabla</button>
+          <button role="tab" id="tab-quini" data-tab="quiniela" aria-selected="false" aria-controls="panel-quini">Quiniela</button>
+        </nav>
+      </div>
       <p id="subtitulo">Cargando clasificación</p>
     </header>
 
-    <div class="card">
-      <div class="scroll" tabindex="0" role="region" aria-label="Clasificación por jornadas">
-        <table id="tabla">
-          <colgroup id="cols"></colgroup>
-          <thead id="cabecera"></thead>
-          <tbody id="datos"></tbody>
-        </table>
+    <!-- Pestaña 1: clasificación -->
+    <section id="panel-tabla" role="tabpanel" aria-labelledby="tab-tabla">
+      <div class="card">
+        <div class="scroll" tabindex="0" role="region" aria-label="Clasificación por jornadas">
+          <table id="tabla">
+            <colgroup id="cols"></colgroup>
+            <thead id="cabecera"></thead>
+            <tbody id="datos"></tbody>
+          </table>
+        </div>
       </div>
-    </div>
 
-    <p class="legend" id="leyenda" hidden>
-      <span><i class="dot up"></i>Cena gratis</span>
-      <span><i class="dot down"></i>Pagan</span>
-    </p>
+      <p class="legend" id="leyenda" hidden>
+        <span><i class="dot up"></i>Cena gratis</span>
+        <span><i class="dot down"></i>Pagan</span>
+      </p>
+    </section>
+
+    <!-- Pestaña 2: cena arriba, quinielas abajo -->
+    <section id="panel-quini" role="tabpanel" aria-labelledby="tab-quini" hidden>
+      <div class="card cena" id="cena">
+        <p class="etiqueta">Cena</p>
+        <p class="cena-det">Cargando</p>
+      </div>
+
+      <div class="seccion-cab">
+        <h2>Quiniela</h2>
+        <span class="resumen" id="quini-resumen"></span>
+      </div>
+      <div class="card">
+        <ul class="lista" id="quini-lista">
+          <li class="vacio">Cargando</li>
+        </ul>
+      </div>
+    </section>
   </div>
 
   <script>
-    const urlCSV = "https://docs.google.com/spreadsheets/d/e/2PACX-1vQ-IvFFGYOHR_OxkUBqUIReu9vSb3CJq5B31jH2vGU1zAQ68BqB1FIJRCPXpWMML41GLbxPxoPzKekP/pub?gid=1550608994&single=true&output=csv";
+    const BASE = "https://docs.google.com/spreadsheets/d/e/2PACX-1vQ-IvFFGYOHR_OxkUBqUIReu9vSb3CJq5B31jH2vGU1zAQ68BqB1FIJRCPXpWMML41GLbxPxoPzKekP/pub";
+    const urlCSV   = BASE + "?gid=1550608994&single=true&output=csv"; // clasificación
+    const urlQuini = BASE + "?gid=1341651640&single=true&output=csv"; // quiniela: jornada, participante, 1/0
+    const urlCena  = BASE + "?gid=595008165&single=true&output=csv";  // cena
 
     const AVATAR_CONFIG = {
       'Ander':  { bg: '#FF4F00', color: '#000000' },
@@ -276,6 +409,8 @@
     };
     const FALLBACK = { bg: '#3a3a3f', color: '#eceae4' };
 
+    /* ───────── utilidades ───────── */
+
     function esc(s) {
       return String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
     }
@@ -294,7 +429,7 @@
       </div>`;
     }
 
-    // Proper CSV parser (handles quotes, commas inside quotes, CRLF)
+    // CSV parser (comillas, comas dentro de comillas, CRLF)
     function parseCSV(text) {
       const rows = [];
       let row = [], cur = '', q = false;
@@ -319,89 +454,242 @@
       return rows.filter(r => r.some(c => c.trim() !== ''));
     }
 
+    function pedir(url) {
+      return fetch(url)
+        .then(r => { if (!r.ok) throw new Error(r.status); return r.text(); })
+        .then(parseCSV);
+    }
+
     function celdaVacia(v) {
       const t = (v || '').toString().trim().toUpperCase();
       return t === '' || t === 'NP' || t === '-';
     }
 
-    fetch(urlCSV)
-      .then(r => r.text())
-      .then(data => {
-        const rows = parseCSV(data);
-        const headers = rows[0].map(h => h.trim());
-        const jornHeaders = headers.slice(2);
+    // Acepta 2027-01-23 y 23/01/2027 (día primero)
+    function parseFecha(txt) {
+      let m = txt.match(/(\d{4})-(\d{1,2})-(\d{1,2})/);
+      let y, mo, d;
+      if (m) { y = +m[1]; mo = +m[2]; d = +m[3]; }
+      else {
+        m = txt.match(/(\d{1,2})[\/.\-](\d{1,2})[\/.\-](\d{2,4})/);
+        if (!m) return null;
+        d = +m[1]; mo = +m[2]; y = +m[3]; if (y < 100) y += 2000;
+      }
+      const f = new Date(y, mo - 1, d);
+      return (f.getFullYear() === y && f.getMonth() === mo - 1 && f.getDate() === d) ? f : null;
+    }
 
-        const jugadores = rows.slice(1)
-          .map(c => ({
-            nombre: (c[0] || '').trim(),
-            puntos: parseInt(c[1], 10) || 0,
-            jornadas: jornHeaders.map((_, i) => (c[i + 2] || '').trim())
-          }))
-          .filter(j => j.nombre);
+    const HORA_RE = /\b([01]?\d|2[0-3])[:h]([0-5]\d)\b/;
+    const SOLO_HORA_RE = /^\s*([01]?\d|2[0-3])[:h][0-5]\d(:\d\d)?\s*$/;
 
-        jugadores.sort((a, b) => b.puntos - a.puntos);
-        const n = jugadores.length;
+    function fmtLarga(f) {
+      const opts = { weekday: 'long', day: 'numeric', month: 'long' };
+      if (f.getFullYear() !== new Date().getFullYear()) opts.year = 'numeric';
+      const s = new Intl.DateTimeFormat('es-ES', opts).format(f).replace(',', '');
+      return s.charAt(0).toUpperCase() + s.slice(1);
+    }
 
-        // Current matchday = first column with nothing filled in yet
-        let idxActual = jornHeaders.findIndex((_, i) => jugadores.every(j => celdaVacia(j.jornadas[i])));
-        if (idxActual < 0) idxActual = jornHeaders.length - 1;
-        const jornadaActual = jornHeaders[idxActual] || '—';
+    function fmtCorta(f) {
+      return new Intl.DateTimeFormat('es-ES', { weekday: 'short', day: 'numeric', month: 'short' })
+        .format(f).replace(/[.,]/g, '');
+    }
 
-        document.getElementById('subtitulo').textContent = `Jornada actual: ${jornadaActual}`;
+    /* ───────── lectura de las hojas nuevas ───────── */
 
-        // Column widths (fixed layout keeps the sticky offsets exact)
-        const nj = jornHeaders.length;
-        document.getElementById('cols').innerHTML =
-          `<col style="width:var(--w-pos)"><col style="width:var(--w-name)"><col style="width:var(--w-pts)">` +
-          jornHeaders.map(() => `<col style="width:var(--w-j)">`).join('');
-        document.getElementById('tabla').style.minWidth =
-          `calc(var(--w-pos) + var(--w-name) + var(--w-pts) + ${nj} * var(--w-j))`;
+    // Hoja de la cena: busca la fila con una fecha; hora y lugar son opcionales
+    function leerCena(rows) {
+      const hoy = new Date(); hoy.setHours(0, 0, 0, 0);
+      const cand = [];
+      for (const r of rows) {
+        const cells = r.map(c => c.trim()).filter(Boolean);
+        const celdaFecha = cells.find(c => parseFecha(c));
+        if (celdaFecha) cand.push({ cells, celdaFecha, fecha: parseFecha(celdaFecha) });
+      }
+      if (cand.length) {
+        const c = cand.find(x => x.fecha >= hoy) || cand[cand.length - 1];
+        const mh = c.cells.join(' ').match(HORA_RE);
+        const hora = mh ? `${mh[1].padStart(2, '0')}:${mh[2]}` : '';
+        const lugar = c.cells
+          .filter(x => x !== c.celdaFecha && !SOLO_HORA_RE.test(x) && !/^cena$/i.test(x))
+          .join(' · ');
+        const dias = Math.round((c.fecha - hoy) / 86400000);
+        return { fecha: c.fecha, hora, lugar, dias, corto: fmtCorta(c.fecha) };
+      }
+      // Sin fecha reconocible: enseña el texto tal cual
+      const datos = rows.slice(1).map(r => r.map(c => c.trim()).filter(Boolean)).filter(c => c.length);
+      if (!datos.length) return null;
+      const raw = datos[0].join(' · ');
+      return { fecha: null, raw, corto: raw.length <= 24 ? raw : '' };
+    }
 
-        document.getElementById('cabecera').innerHTML = `
-          <tr>
-            <th class="s1 al-right" scope="col">#</th>
-            <th class="s2 al-left" scope="col">Jugador</th>
-            <th class="s3 al-right" scope="col">Pts</th>
-            ${jornHeaders.map((h, i) => `<th scope="col"${i === idxActual ? ' class="actual"' : ''}>${esc(h)}</th>`).join('')}
-          </tr>`;
+    // Hoja de quinielas: jornada | participante | 1 o 0
+    const VALIDOS = new Set(['', '0', '1', 'TRUE', 'FALSE', 'SI', 'SÍ', 'NO', 'X']);
+    const HECHOS = new Set(['1', 'TRUE', 'SI', 'SÍ', 'X']);
 
-        // Zonas: 4 primeros y 4 últimos, más cualquiera empatado a puntos con el jugador del corte
-        const ptsCorteArriba = n >= 4 ? jugadores[3].puntos : -Infinity;
-        const ptsCorteAbajo  = n >= 4 ? jugadores[n - 4].puntos : Infinity;
-        const zonaDe = (j, i) => {
-          if (i < 4 || j.puntos >= ptsCorteArriba) return 'up';
-          if (i >= n - 4 || j.puntos <= ptsCorteAbajo) return 'down';
-          return '';
-        };
-        const zonas = jugadores.map(zonaDe);
-        const ultimoUp = zonas.lastIndexOf('up');
+    function leerQuini(rows) {
+      if (rows.length && !/^(0|1|true|false)$/i.test((rows[0][2] || '').trim())) rows = rows.slice(1); // cabecera
+      const lista = rows
+        .map(r => ({ j: (r[0] || '').trim(), n: (r[1] || '').trim(), v: (r[2] || '').trim().toUpperCase() }))
+        .filter(o => o.j && o.n && VALIDOS.has(o.v))
+        .map(o => ({ jornada: o.j, nombre: o.n, hecha: HECHOS.has(o.v) }));
+      const num = j => parseInt(j.replace(/\D/g, ''), 10) || 0;
+      return lista.sort((a, b) => num(a.jornada) - num(b.jornada)); // estable: respeta el orden de la hoja
+    }
 
-        document.getElementById('datos').innerHTML = jugadores.map((j, i) => {
-          let clases = [];
-          const zona = zonas[i] === 'up' ? 'var(--up)' : zonas[i] === 'down' ? 'var(--down)' : '';
-          if (i === ultimoUp && ultimoUp < n - 1) clases.push('top-end');
+    /* ───────── estado y render ───────── */
 
-          const celdas = j.jornadas.map((v, k) => {
-            const act = k === idxActual ? ' actual' : '';
-            return celdaVacia(v)
-              ? `<td class="j${act}"><span class="box empty" aria-label="Sin jugar"></span></td>`
-              : `<td class="j${act}"><span class="box">${esc(v)}</span></td>`;
-          }).join('');
+    let jornadaActual = null;   // null = aún cargando o error
+    let cena = undefined;       // undefined = cargando, false = error, null = sin datos
+    let quini = undefined;      // undefined = cargando, null = error
 
-          return `
-            <tr class="${clases.join(' ')}"${zona ? ` style="--zone:${zona}"` : ''}>
-              <td class="s1 pos">${i + 1}</td>
-              <td class="s2 name"><div class="player">${avatarHTML(j.nombre)}<span>${esc(j.nombre)}</span></div></td>
-              <td class="s3 pts">${j.puntos}</td>
-              ${celdas}
-            </tr>`;
+    function renderSubtitulo() {
+      if (jornadaActual === null) return;
+      const partes = [`Jornada actual: ${jornadaActual}`];
+      if (cena && cena.corto) partes.push(`Cena: ${cena.corto}`);
+      document.getElementById('subtitulo').textContent = partes.join(' · ');
+    }
+
+    function renderCena() {
+      if (cena === undefined) return;
+      const el = document.getElementById('cena');
+      if (cena === false) { el.innerHTML = `<p class="etiqueta">Cena</p><p class="cena-det">No se pudo cargar la cena</p>`; return; }
+      if (cena === null) { el.innerHTML = `<p class="etiqueta">Cena</p><p class="cena-det">Todavía no hay fecha</p>`; return; }
+      if (!cena.fecha) { el.innerHTML = `<p class="etiqueta">Cena</p><p class="cena-fecha">${esc(cena.raw)}</p>`; return; }
+      const detalle = [cena.hora, cena.lugar].filter(Boolean).join(' · ');
+      const dias = cena.dias > 1 ? `Faltan ${cena.dias} días` : cena.dias === 1 ? 'Mañana' : cena.dias === 0 ? 'Hoy' : '';
+      el.innerHTML = `
+        <p class="etiqueta">Cena</p>
+        <p class="cena-fecha">${esc(fmtLarga(cena.fecha))}</p>
+        ${detalle ? `<p class="cena-det">${esc(detalle)}</p>` : ''}
+        ${dias ? `<p class="cena-det">${dias}</p>` : ''}`;
+    }
+
+    function renderQuini() {
+      if (quini === undefined) return;
+      const ul = document.getElementById('quini-lista');
+      const resumen = document.getElementById('quini-resumen');
+      if (quini === null) { ul.innerHTML = `<li class="vacio">No se pudo cargar la quiniela</li>`; resumen.textContent = ''; return; }
+      if (!quini.length) { ul.innerHTML = `<li class="vacio">Todavía no hay datos</li>`; resumen.textContent = ''; return; }
+
+      const hechas = quini.filter(q => q.hecha).length;
+      const pend = quini.length - hechas;
+      resumen.textContent = `${hechas} ${hechas === 1 ? 'echada' : 'echadas'} · ${pend} ${pend === 1 ? 'pendiente' : 'pendientes'}`;
+
+      ul.innerHTML = quini.map(q => {
+        const actual = jornadaActual !== null && q.jornada.toUpperCase() === jornadaActual.toUpperCase();
+        return `
+          <li${actual ? ' class="actual"' : ''}>
+            <span class="jq">${esc(q.jornada)}</span>
+            <div class="player">${avatarHTML(q.nombre)}<span>${esc(q.nombre)}</span></div>
+            <span class="estado ${q.hecha ? 'ok' : 'pend'}"><i></i>${q.hecha ? 'Echada' : 'Pendiente'}</span>
+          </li>`;
+      }).join('');
+    }
+
+    function renderClasificacion(rows) {
+      const headers = rows[0].map(h => h.trim());
+      const jornHeaders = headers.slice(2);
+
+      const jugadores = rows.slice(1)
+        .map(c => ({
+          nombre: (c[0] || '').trim(),
+          puntos: parseInt(c[1], 10) || 0,
+          jornadas: jornHeaders.map((_, i) => (c[i + 2] || '').trim())
+        }))
+        .filter(j => j.nombre);
+
+      jugadores.sort((a, b) => b.puntos - a.puntos);
+      const n = jugadores.length;
+
+      // Jornada actual = primera columna sin nada rellenado todavía
+      let idxActual = jornHeaders.findIndex((_, i) => jugadores.every(j => celdaVacia(j.jornadas[i])));
+      if (idxActual < 0) idxActual = jornHeaders.length - 1;
+      jornadaActual = jornHeaders[idxActual] || '—';
+      renderSubtitulo();
+      renderQuini();
+
+      // Anchos fijos para que las columnas pegajosas no se muevan
+      const nj = jornHeaders.length;
+      document.getElementById('cols').innerHTML =
+        `<col style="width:var(--w-pos)"><col style="width:var(--w-name)"><col style="width:var(--w-pts)">` +
+        jornHeaders.map(() => `<col style="width:var(--w-j)">`).join('');
+      document.getElementById('tabla').style.minWidth =
+        `calc(var(--w-pos) + var(--w-name) + var(--w-pts) + ${nj} * var(--w-j))`;
+
+      document.getElementById('cabecera').innerHTML = `
+        <tr>
+          <th class="s1 al-right" scope="col">#</th>
+          <th class="s2 al-left" scope="col">Jugador</th>
+          <th class="s3 al-right" scope="col">Pts</th>
+          ${jornHeaders.map((h, i) => `<th scope="col"${i === idxActual ? ' class="actual"' : ''}>${esc(h)}</th>`).join('')}
+        </tr>`;
+
+      // Zonas: 4 primeros y 4 últimos, más cualquiera empatado a puntos con el jugador del corte
+      const ptsCorteArriba = n >= 4 ? jugadores[3].puntos : -Infinity;
+      const ptsCorteAbajo  = n >= 4 ? jugadores[n - 4].puntos : Infinity;
+      const zonaDe = (j, i) => {
+        if (i < 4 || j.puntos >= ptsCorteArriba) return 'up';
+        if (i >= n - 4 || j.puntos <= ptsCorteAbajo) return 'down';
+        return '';
+      };
+      const zonas = jugadores.map(zonaDe);
+      const ultimoUp = zonas.lastIndexOf('up');
+
+      document.getElementById('datos').innerHTML = jugadores.map((j, i) => {
+        const clases = [];
+        const zona = zonas[i] === 'up' ? 'var(--up)' : zonas[i] === 'down' ? 'var(--down)' : '';
+        if (i === ultimoUp && ultimoUp < n - 1) clases.push('top-end');
+
+        const celdas = j.jornadas.map((v, k) => {
+          const act = k === idxActual ? ' actual' : '';
+          return celdaVacia(v)
+            ? `<td class="j${act}"><span class="box empty" aria-label="Sin jugar"></span></td>`
+            : `<td class="j${act}"><span class="box">${esc(v)}</span></td>`;
         }).join('');
 
-        if (n > 4) document.getElementById('leyenda').hidden = false;
-      })
-      .catch(() => {
-        document.getElementById('subtitulo').textContent = 'No se pudieron cargar los datos';
-      });
+        return `
+          <tr class="${clases.join(' ')}"${zona ? ` style="--zone:${zona}"` : ''}>
+            <td class="s1 pos">${i + 1}</td>
+            <td class="s2 name"><div class="player">${avatarHTML(j.nombre)}<span>${esc(j.nombre)}</span></div></td>
+            <td class="s3 pts">${j.puntos}</td>
+            ${celdas}
+          </tr>`;
+      }).join('');
+
+      if (n > 4) document.getElementById('leyenda').hidden = false;
+    }
+
+    /* ───────── carga ───────── */
+
+    pedir(urlCSV)
+      .then(renderClasificacion)
+      .catch(() => { document.getElementById('subtitulo').textContent = 'No se pudieron cargar los datos'; });
+
+    pedir(urlCena)
+      .then(leerCena)
+      .catch(() => false)
+      .then(r => { cena = r; renderCena(); renderSubtitulo(); });
+
+    pedir(urlQuini)
+      .then(leerQuini)
+      .catch(() => null)
+      .then(r => { quini = r; renderQuini(); });
+
+    /* ───────── pestañas ───────── */
+
+    function mostrarTab(id) {
+      const quiniela = id === 'quiniela';
+      document.getElementById('panel-tabla').hidden = quiniela;
+      document.getElementById('panel-quini').hidden = !quiniela;
+      document.getElementById('tab-tabla').setAttribute('aria-selected', String(!quiniela));
+      document.getElementById('tab-quini').setAttribute('aria-selected', String(quiniela));
+      history.replaceState(null, '', quiniela ? '#quiniela' : location.pathname + location.search);
+    }
+
+    document.querySelectorAll('.tabs button').forEach(b =>
+      b.addEventListener('click', () => mostrarTab(b.dataset.tab)));
+
+    if (location.hash === '#quiniela') mostrarTab('quiniela');
   </script>
 </body>
 </html>
