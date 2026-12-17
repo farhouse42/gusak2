@@ -250,8 +250,8 @@
     </div>
 
     <p class="legend" id="leyenda" hidden>
-      <span><i class="dot up"></i>Primeros 4</span>
-      <span><i class="dot down"></i>Últimos 4</span>
+      <span><i class="dot up"></i>Cena gratis</span>
+      <span><i class="dot down"></i>Pagan</span>
     </p>
   </div>
 
@@ -365,11 +365,21 @@
             ${jornHeaders.map((h, i) => `<th scope="col"${i === idxActual ? ' class="actual"' : ''}>${esc(h)}</th>`).join('')}
           </tr>`;
 
+        // Zonas: 4 primeros y 4 últimos, más cualquiera empatado a puntos con el jugador del corte
+        const ptsCorteArriba = n >= 4 ? jugadores[3].puntos : -Infinity;
+        const ptsCorteAbajo  = n >= 4 ? jugadores[n - 4].puntos : Infinity;
+        const zonaDe = (j, i) => {
+          if (i < 4 || j.puntos >= ptsCorteArriba) return 'up';
+          if (i >= n - 4 || j.puntos <= ptsCorteAbajo) return 'down';
+          return '';
+        };
+        const zonas = jugadores.map(zonaDe);
+        const ultimoUp = zonas.lastIndexOf('up');
+
         document.getElementById('datos').innerHTML = jugadores.map((j, i) => {
-          let zona = '', clases = [];
-          if (i < 4) { zona = 'var(--up)'; }
-          else if (i >= n - 4) { zona = 'var(--down)'; }
-          if (i === 3 && n > 4) clases.push('top-end');
+          let clases = [];
+          const zona = zonas[i] === 'up' ? 'var(--up)' : zonas[i] === 'down' ? 'var(--down)' : '';
+          if (i === ultimoUp && ultimoUp < n - 1) clases.push('top-end');
 
           const celdas = j.jornadas.map((v, k) => {
             const act = k === idxActual ? ' actual' : '';
