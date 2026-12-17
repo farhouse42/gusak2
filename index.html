@@ -113,8 +113,18 @@
       animation: rise 0.4s var(--ease) both;
     }
 
+    /* Left block (#, player, points) lives outside the scroller, so iOS rubber-banding can't drag it */
+    .tabla-card { display: flex; align-items: flex-start; }
+    .fija {
+      flex-shrink: 0;
+      width: calc(var(--w-pos) + var(--w-name) + var(--w-pts) + 1px);
+      border-right: 1px solid var(--line-strong);
+    }
     .scroll {
+      flex: 1;
+      min-width: 0;
       overflow-x: auto;
+      overscroll-behavior-x: contain;
       -webkit-overflow-scrolling: touch;
     }
     .scroll:focus-visible {
@@ -153,16 +163,9 @@
     thead th.actual { color: var(--accent); }
 
     tbody tr { --row-bg: var(--surface); }
-    tbody tr:hover { --row-bg: var(--raised); }
+    tbody tr.hov { --row-bg: var(--raised); }
     tbody tr:last-child td { border-bottom: none; }
     tbody tr.top-end td { border-bottom-color: var(--line-strong); }
-
-    /* Sticky left columns: position, player, points */
-    .s1, .s2, .s3 { position: sticky; z-index: 1; }
-    thead .s1, thead .s2, thead .s3 { z-index: 3; }
-    .s1 { left: 0; }
-    .s2 { left: var(--w-pos); }
-    .s3 { left: calc(var(--w-pos) + var(--w-name)); border-right: 1px solid var(--line-strong); }
 
     td.pos {
       text-align: right;
@@ -187,6 +190,9 @@
       overflow: hidden;
       text-overflow: ellipsis;
     }
+
+    .player .quien { display: flex; flex-direction: column; min-width: 0; }
+    .player .fec { font-weight: 400; font-size: 12px; color: var(--text-2); }
 
     td.pts {
       text-align: right;
@@ -350,12 +356,21 @@
 
     <!-- Pestaña 1: clasificación -->
     <section id="panel-tabla" role="tabpanel" aria-labelledby="tab-tabla">
-      <div class="card">
-        <div class="scroll" tabindex="0" role="region" aria-label="Clasificación por jornadas">
+      <div class="card tabla-card">
+        <div class="fija">
+          <table>
+            <colgroup>
+              <col style="width:var(--w-pos)"><col style="width:var(--w-name)"><col style="width:var(--w-pts)">
+            </colgroup>
+            <thead id="cab-fija"></thead>
+            <tbody id="dat-fija"></tbody>
+          </table>
+        </div>
+        <div class="scroll" tabindex="0" role="region" aria-label="Puntos por jornada">
           <table id="tabla">
             <colgroup id="cols"></colgroup>
-            <thead id="cabecera"></thead>
-            <tbody id="datos"></tbody>
+            <thead id="cab-scroll"></thead>
+            <tbody id="dat-scroll"></tbody>
           </table>
         </div>
       </div>
@@ -522,16 +537,19 @@
       return { fecha: null, raw, corto: raw.length <= 24 ? raw : '' };
     }
 
-    // Hoja de quinielas: jornada | participante | 1 o 0
+    // Hoja de quinielas: jornada | participante | 1 o 0 | fecha de la jornada
     const VALIDOS = new Set(['', '0', '1', 'TRUE', 'FALSE', 'SI', 'SÍ', 'NO', 'X']);
     const HECHOS = new Set(['1', 'TRUE', 'SI', 'SÍ', 'X']);
 
     function leerQuini(rows) {
       if (rows.length && !/^(0|1|true|false)$/i.test((rows[0][2] || '').trim())) rows = rows.slice(1); // cabecera
       const lista = rows
-        .map(r => ({ j: (r[0] || '').trim(), n: (r[1] || '').trim(), v: (r[2] || '').trim().toUpperCase() }))
+        .map(r => ({ j: (r[0] || '').trim(), n: (r[1] || '').trim(), v: (r[2] || '').trim().toUpperCase(), f: (r[3] || '').trim() }))
         .filter(o => o.j && o.n && VALIDOS.has(o.v))
-        .map(o => ({ jornada: o.j, nombre: o.n, hecha: HECHOS.has(o.v) }));
+        .map(o => {
+          const d = o.f ? parseFecha(o.f) : null;
+          return { jornada: o.j, nombre: o.n, hecha: HECHOS.has(o.v), fecha: d ? fmtCorta(d) : o.f };
+        });
       const num = j => parseInt(j.replace(/\D/g, ''), 10) || 0;
       return lista.sort((a, b) => num(a.jornada) - num(b.jornada)); // estable: respeta el orden de la hoja
     }
@@ -580,7 +598,7 @@
         return `
           <li${actual ? ' class="actual"' : ''}>
             <span class="jq">${esc(q.jornada)}</span>
-            <div class="player">${avatarHTML(q.nombre)}<span>${esc(q.nombre)}</span></div>
+            <div class="player">${avatarHTML(q.nombre)}<div class="quien"><span>${esc(q.nombre)}</span>${q.fecha ? `<span class="fec">${esc(q.fecha)}</span>` : ''}</div></div>
             <span class="estado ${q.hecha ? 'ok' : 'pend'}"><i></i>${q.hecha ? 'Echada' : 'Pendiente'}</span>
           </li>`;
       }).join('');
@@ -616,13 +634,14 @@
       document.getElementById('tabla').style.minWidth =
         `calc(var(--w-pos) + var(--w-name) + var(--w-pts) + ${nj} * var(--w-j))`;
 
-      document.getElementById('cabecera').innerHTML = `
+      document.getElementById('cab-fija').innerHTML = `
         <tr>
-          <th class="s1 al-right" scope="col">#</th>
-          <th class="s2 al-left" scope="col">Jugador</th>
-          <th class="s3 al-right" scope="col">Pts</th>
-          ${jornHeaders.map((h, i) => `<th scope="col"${i === idxActual ? ' class="actual"' : ''}>${esc(h)}</th>`).join('')}
+          <th class="al-right" scope="col">#</th>
+          <th class="al-left" scope="col">Jugador</th>
+          <th class="al-right" scope="col">Pts</th>
         </tr>`;
+      document.getElementById('cab-scroll').innerHTML = `
+        <tr>${jornHeaders.map((h, i) => `<th scope="col"${i === idxActual ? ' class="actual"' : ''}>${esc(h)}</th>`).join('')}</tr>`;
 
       // Zonas: 4 primeros y 4 últimos, más cualquiera empatado a puntos con el jugador del corte
       const ptsCorteArriba = n >= 4 ? jugadores[3].puntos : -Infinity;
@@ -635,10 +654,11 @@
       const zonas = jugadores.map(zonaDe);
       const ultimoUp = zonas.lastIndexOf('up');
 
-      document.getElementById('datos').innerHTML = jugadores.map((j, i) => {
-        const clases = [];
+      const filasFija = [], filasScroll = [];
+      jugadores.forEach((j, i) => {
+        const clase = (i === ultimoUp && ultimoUp < n - 1) ? 'top-end' : '';
         const zona = zonas[i] === 'up' ? 'var(--up)' : zonas[i] === 'down' ? 'var(--down)' : '';
-        if (i === ultimoUp && ultimoUp < n - 1) clases.push('top-end');
+        const estilo = zona ? ` style="--zone:${zona}"` : '';
 
         const celdas = j.jornadas.map((v, k) => {
           const act = k === idxActual ? ' actual' : '';
@@ -647,14 +667,16 @@
             : `<td class="j${act}"><span class="box">${esc(v)}</span></td>`;
         }).join('');
 
-        return `
-          <tr class="${clases.join(' ')}"${zona ? ` style="--zone:${zona}"` : ''}>
-            <td class="s1 pos">${i + 1}</td>
-            <td class="s2 name"><div class="player">${avatarHTML(j.nombre)}<span>${esc(j.nombre)}</span></div></td>
-            <td class="s3 pts">${j.puntos}</td>
-            ${celdas}
-          </tr>`;
-      }).join('');
+        filasFija.push(`
+          <tr data-i="${i}" class="${clase}"${estilo}>
+            <td class="pos">${i + 1}</td>
+            <td class="name"><div class="player">${avatarHTML(j.nombre)}<span>${esc(j.nombre)}</span></div></td>
+            <td class="pts">${j.puntos}</td>
+          </tr>`);
+        filasScroll.push(`<tr data-i="${i}" class="${clase}">${celdas}</tr>`);
+      });
+      document.getElementById('dat-fija').innerHTML = filasFija.join('');
+      document.getElementById('dat-scroll').innerHTML = filasScroll.join('');
 
       if (n > 4) document.getElementById('leyenda').hidden = false;
     }
@@ -674,6 +696,20 @@
       .then(leerQuini)
       .catch(() => null)
       .then(r => { quini = r; renderQuini(); });
+
+    /* ───────── hover sincronizado (escritorio) ───────── */
+
+    (function () {
+      const tbs = [document.getElementById('dat-fija'), document.getElementById('dat-scroll')];
+      const marcar = (i, on) => tbs.forEach(tb => {
+        const r = tb.querySelector(`tr[data-i="${i}"]`);
+        if (r) r.classList.toggle('hov', on);
+      });
+      tbs.forEach(tb => {
+        tb.addEventListener('mouseover', e => { const r = e.target.closest('tr'); if (r) marcar(r.dataset.i, true); });
+        tb.addEventListener('mouseout',  e => { const r = e.target.closest('tr'); if (r) marcar(r.dataset.i, false); });
+      });
+    })();
 
     /* ───────── pestañas ───────── */
 
